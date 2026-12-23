@@ -1,0 +1,10 @@
+[
+  { "file": "earhart.jpg", "name": "Amelia Earhart" },
+  { "file": "einstein.jpg", "name": "Albert Einstein", "options": { "moustache": true } },
+  { "file": "poe.jpg", "name": "Edgar Allan Poe", "options": { "moustache": true } },
+  { "file": "wells.jpg", "name": "Ida B. Wells" },
+  { "file": "lincoln.jpg", "name": "Abraham Lincoln" },
+  { "file": "baker.jpg", "name": "Josephine Baker" },
+  { "file": "douglass.jpg", "name": "Frederick Douglass", "options": { "moustache": true } },
+  { "file": "houdini.jpg", "name": "Harry Houdini" }
+]

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- No website is allowed below, so this page cannot send your photo anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src blob: data:; media-src blob:; connect-src blob: data:; form-action 'none'; base-uri 'none'">
+<title>Wire You Like This: your face in one bent wire</title>
+<meta name="description" content="Turn a photo of a face into one piece of wire, with a printable guide for bending it by hand. Runs in your browser. Your photo stays on your device.">
+<meta property="og:title" content="Wire You Like This">
+<meta property="og:description" content="Your face in one bent wire, with a guide you can print and bend along.">
+<meta property="og:image" content="https://ayazai.github.io/wire-you-like-this/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2376a6ab'/><path d='M4 28c5-1 5-5 5-9C4 6 28 3 24 18c-2 9-13 9-11 3s7-1 5-6-6 1-3 2' fill='none' stroke='%23a8481a' stroke-width='2.6' stroke-linecap='round'/></svg>">
+<style>
+@font-face { font-family: Script; src: url(FONT_SCRIPT) format('woff2'); }
+@font-face { font-family: UI; src: url(FONT_UI) format('woff2'); font-weight: 300 900; }
+:root { --ink: #10272b; --paper: #f6f3ea; --copper: #a8481a; --line: #10272b26; --panel: 336px; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #76a6ab; color: var(--ink); font: 500 15px/1.4 UI, sans-serif; }
+canvas#wall { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+canvas#wall:active { cursor: grabbing; }
+header { position: fixed; left: 28px; top: 16px; pointer-events: none; }
+h1 { font: 400 58px/1.1 Script, cursive; -webkit-text-stroke: .7px var(--ink); }
+#line { font-weight: 600; margin-top: 2px; }
+#play { position: fixed; left: 28px; bottom: 24px; right: calc(var(--panel) + 52px); display: flex; gap: 14px; align-items: center; }
+#play input { flex: 1; max-width: 520px; }
+aside { position: fixed; right: 20px; top: 20px; bottom: 20px; width: var(--panel); background: var(--paper); border-radius: 14px; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+button, .file { font: 600 15px/1.2 UI, sans-serif; color: var(--ink); background: none; border: 1.5px solid var(--ink); border-radius: 9px; padding: 11px 14px; cursor: pointer; text-align: center; }
+button:hover, .file:hover { background: #10272b12; }
+.main { background: var(--copper); border-color: var(--copper); color: #fff; }
+.main:hover { background: #8d3a12; }
+:focus-visible, .file:focus-within { outline: 3px solid #1d6f7a; outline-offset: 2px; }
+.file { display: block; } .file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.note { font-size: 13px; color: #3c5357; }
+#faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#faces button { padding: 0; border: 0; border-radius: 8px; aspect-ratio: 1; background-size: cover; overflow: hidden; }
+#faces button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--copper); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.row label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--copper); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: none; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--ink); border-radius: 2px; }
+input[type=range]::-moz-range-track { height: 3px; background: var(--ink); border-radius: 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; border-radius: 50%; background: var(--copper); border: 3px solid var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--copper); border: 3px solid var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
+#stats { font-size: 21px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+fieldset { border: 0; padding: 0; display: flex; gap: 8px; }
+fieldset label { flex: 1; } fieldset input { position: absolute; opacity: 0; }
+fieldset span { display: block; text-align: center; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+fieldset input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+fieldset input:focus-visible + span { outline: 3px solid #1d6f7a; outline-offset: 2px; }
+.stack { display: flex; flex-direction: column; gap: 9px; } .pair { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .pair button { padding: 9px 4px; font-size: 14px; }
+footer { font-size: 12px; color: #3c5357; margin-top: auto; } footer a { color: inherit; }
+#busy { position: fixed; left: calc((100% - var(--panel)) / 2); top: 46%; transform: translate(-50%, -50%); background: var(--ink); color: var(--paper); padding: 13px 20px; border-radius: 10px; font-weight: 600; max-width: 330px; text-align: center; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  aside { left: 0; right: 0; bottom: 0; top: auto; width: auto; height: 46dvh; border-radius: 16px 16px 0 0; gap: 13px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+  header { left: 16px; top: 8px; } h1 { font-size: 38px; } #line { display: none; }
+  #play { left: 16px; right: 16px; bottom: calc(46dvh + 8px); } #play button { padding: 8px 12px; }
+  #busy { left: 50%; top: 27%; width: 80%; }
+  #faces { grid-template-columns: repeat(8, 1fr); gap: 5px; }
+}
+</style>
+<canvas id="wall" aria-label="A portrait made from one bent wire, hanging on a wall"></canvas>
+<header><h1>Wire You Like This</h1><p id="line">Your face in one bent wire. Print the guide and bend it for real.</p></header>
+<div id="play"><button id="again" type="button">Bend it</button><input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="From straight wire to finished portrait"></div>
+<p id="busy" role="status" hidden></p>
+<aside>
+  <div class="stack">
+    <label class="file main"><input id="file" type="file" accept="image/*">Use your photo</label>
+    <p class="note">It stays on your device. The first photo loads a 21 MB face finder.</p>
+  </div>
+  <div id="faces" role="group" aria-label="Or try one of these portraits"></div>
+  <div>
+    <p id="stats" aria-live="polite"></p>
+    <input id="simple" type="range" min="0" max="100" value="70" aria-label="How many bends">
+    <div class="row note"><span>Fewer bends</span><span>More like the photo</span></div>
+  </div>
+  <div class="row"><label><input id="glasses" type="checkbox">Glasses</label><label><input id="moustache" type="checkbox">Moustache</label><label><input id="photo" type="checkbox" checked>Photo</label></div>
+  <fieldset id="metal" aria-label="Wire colour"><label><input type="radio" name="metal" value="copper" checked><span>Copper</span></label><label><input type="radio" name="metal" value="brass"><span>Brass</span></label><label><input type="radio" name="metal" value="silver"><span>Silver</span></label><label><input type="radio" name="metal" value="black"><span>Black</span></label></fieldset>
+  <fieldset id="size" aria-label="Size of the guide"><label><input type="radio" name="size" value="one" checked><span>1 sheet, 24 cm</span></label><label><input type="radio" name="size" value="four"><span>4 sheets, 48 cm</span></label></fieldset>
+  <fieldset id="paper" aria-label="Paper"><label><input type="radio" name="paper" value="a4" checked><span>A4</span></label><label><input type="radio" name="paper" value="letter"><span>US Letter</span></label></fieldset>
+  <div class="stack">
+    <button id="print" class="main" type="button">Get the bending guide (PDF)</button>
+    <div class="pair"><button id="png" type="button">Picture</button><button id="clip" type="button">Video</button><button id="svg" type="button">SVG</button></div>
+  </div>
+  <footer>The wall and wire are a 3D simulation. Portraits: <a href="https://www.si.edu/openaccess">National Portrait Gallery, Smithsonian</a>, CC0. <a href="https://github.com/AyazAI/wire-you-like-this">Code and how it works</a></footer>
+</aside>
+<script type="module">SCRIPT</script>
